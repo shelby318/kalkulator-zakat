@@ -33,11 +33,12 @@ function teksHasil() {
     "Harga emas contoh/isian: " + rupiah(h.hargaEmas) + "/gram",
     "Nisab tahunan: " + rupiah(h.nisabTahunan),
     "Nisab penghasilan bulanan: " + rupiah(h.nisabBulanan),
-    "Zakat penghasilan: " + rupiah(h.penghasilan),
+    "Zakat penghasilan per bulan: " + rupiah(h.penghasilan),
     "Zakat tabungan: " + rupiah(h.tabungan),
     "Zakat emas: " + rupiah(h.emas),
     "Zakat perdagangan: " + rupiah(h.perdagangan),
-    "Total zakat: " + rupiah(h.total),
+    "Total zakat penghasilan per bulan: " + rupiah(h.totalBulanan),
+    "Total zakat harta per tahun: " + rupiah(h.totalTahunan),
     "Nisab 85 gram emas, kadar 2,5%."
   ].join("\n");
 }
@@ -68,7 +69,8 @@ function hitung() {
   const zakatTabungan = wasm.zakat_tabungan(tabungan, hargaEmas);
   const zakatEmas = wasm.zakat_emas(emasGram, hargaEmas);
   const zakatPerdagangan = wasm.zakat_perdagangan(kas, stok, piutang, utang, hargaEmas);
-  const total = zakatPenghasilan + zakatTabungan + zakatEmas + zakatPerdagangan;
+  const totalBulanan = zakatPenghasilan;
+  const totalTahunan = zakatTabungan + zakatEmas + zakatPerdagangan;
 
   $("nisab-tahunan").textContent = rupiah(nisabTahunan);
   $("nisab-bulanan").textContent = rupiah(nisabBulanan);
@@ -77,7 +79,8 @@ function hitung() {
   $("hasil-tabungan").textContent = rupiah(zakatTabungan);
   $("hasil-emas").textContent = rupiah(zakatEmas);
   $("hasil-perdagangan").textContent = rupiah(zakatPerdagangan);
-  $("total-zakat").textContent = rupiah(total);
+  $("total-bulanan").textContent = rupiah(totalBulanan);
+  $("total-tahunan").textContent = rupiah(totalTahunan);
 
   aturStatus("status-penghasilan", zakatPenghasilan > 0);
   aturStatus("status-tabungan", zakatTabungan > 0);
@@ -92,7 +95,8 @@ function hitung() {
     tabungan: zakatTabungan,
     emas: zakatEmas,
     perdagangan: zakatPerdagangan,
-    total
+    totalBulanan,
+    totalTahunan
   };
   perbaruiTautanBagikan();
 }
@@ -107,7 +111,8 @@ async function muatWasm() {
     wasm = hasil.instance.exports;
     hitung();
   } catch (error) {
-    $("total-zakat").textContent = "Gagal memuat mesin hitung";
+    $("total-bulanan").textContent = "Gagal memuat mesin hitung";
+    $("total-tahunan").textContent = "—";
     $("pesan").textContent = "WebAssembly tidak dapat dijalankan di browser ini.";
     console.error(error);
   }
