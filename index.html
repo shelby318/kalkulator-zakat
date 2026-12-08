@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Kalkulator zakat penghasilan, tabungan, emas, dan perdagangan dengan nisab 85 gram emas dan kadar 2,5%.">
+<title>Kalkulator Zakat</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  *{box-sizing:border-box}
+  :root{--hijau:#047857;--hijau-muda:#ecfdf5;--teks:#0f172a;--redup:#475569;--garis:#dbe7df;--kuning:#fff7d6}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f3f7f4;color:var(--teks)}
+  .wrap{max-width:760px;margin:0 auto;padding:18px 14px 36px}
+  header{background:linear-gradient(135deg,#065f46,#059669);color:#fff;border-radius:22px;padding:22px 20px;box-shadow:0 12px 30px rgba(6,95,70,.18)}
+  header h1{font-size:28px;line-height:1.15;margin:0 0 8px}
+  header p{margin:0;color:#d1fae5;font-size:14px;line-height:1.55}
+  .badge{display:inline-block;margin-top:14px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:5px 10px;font-size:12px;font-weight:700}
+  .card{background:#fff;border:1px solid var(--garis);border-radius:18px;padding:18px;margin-top:16px;box-shadow:0 4px 18px rgba(15,23,42,.05)}
+  .card h2{font-size:17px;margin:0 0 6px}
+  .card p{font-size:13px;line-height:1.55;color:var(--redup);margin:0 0 8px}
+  label{display:block;font-size:13px;font-weight:700;color:#334155;margin:14px 0 6px}
+  input{width:100%;padding:13px 12px;border:1px solid #cbd5e1;border-radius:12px;font-size:16px;background:#fff;color:var(--teks)}
+  input:focus{outline:3px solid #a7f3d0;border-color:var(--hijau)}
+  .grid2{display:grid;grid-template-columns:1fr;gap:0 12px}
+  @media(min-width:620px){.grid2{grid-template-columns:1fr 1fr}}
+  .nisab{display:grid;grid-template-columns:1fr;gap:10px;margin-top:14px}
+  @media(min-width:620px){.nisab{grid-template-columns:1fr 1fr}}
+  .nisab div,.hasil-baris{background:var(--hijau-muda);border-radius:14px;padding:13px}
+  .nisab span,.hasil-baris span{display:block;font-size:12px;color:var(--redup);margin-bottom:4px}
+  .nisab strong{font-size:17px}
+  .hasil{display:grid;gap:10px;margin-top:14px}
+  .hasil-baris{display:flex;justify-content:space-between;gap:14px;align-items:center}
+  .hasil-baris strong{white-space:nowrap}
+  .status{font-size:12px;font-weight:800;border-radius:999px;padding:4px 8px;white-space:nowrap}
+  .wajib{background:#d1fae5;color:#065f46}.belum{background:#e2e8f0;color:#475569}
+  .total{background:#065f46;color:#fff;border-radius:18px;padding:20px;margin-top:16px;text-align:center}
+  .total span{display:block;color:#a7f3d0;font-size:13px;font-weight:700}
+  .total strong{display:block;font-size:clamp(28px,8vw,42px);line-height:1.2;margin-top:5px;word-break:break-word}
+  .aksi{display:grid;grid-template-columns:1fr;gap:10px;margin-top:16px}
+  @media(min-width:620px){.aksi{grid-template-columns:repeat(2,1fr)}}
+  button,a.tombol{border:0;border-radius:12px;padding:13px 14px;font-size:15px;font-weight:800;cursor:pointer;text-align:center;text-decoration:none}
+  .utama{background:var(--hijau);color:#fff}.wa{background:#22c55e;color:#fff}.telegram{background:#229ed9;color:#fff}
+  .netral{background:#fff;color:#b91c1c;border:1px solid #fecaca}
+  .catatan{background:var(--kuning);border:1px solid #fde68a;border-radius:16px;padding:15px;margin-top:16px;font-size:13px;line-height:1.6;color:#713f12}
+  .mesin{font-size:12px;color:var(--redup);text-align:center;margin-top:14px}
+  #pesan{min-height:20px;text-align:center;font-size:13px;font-weight:700;color:var(--hijau);margin-top:10px}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <h1>Kalkulator Zakat</h1>
+    <p>Hitung zakat penghasilan, tabungan, emas, dan perdagangan. Nisab setara <strong>85 gram emas</strong>, kadar zakat <strong>2,5%</strong>.</p>
+    <span class="badge" id="contoh-badge">Data contoh fiktif — ganti dengan angka Anda</span>
+  </header>
+
+  <section class="card">
+    <h2>Harga Emas &amp; Nisab</h2>
+    <p>Masukkan harga emas terkini per gram. Angka contoh bukan harga pasar saat ini.</p>
+    <label for="harga-emas">Harga emas per gram (Rp)</label>
+    <input id="harga-emas" type="number" min="0" step="any" inputmode="decimal" value="1500000">
+    <div class="nisab">
+      <div><span>Nisab tahunan (85 gram)</span><strong id="nisab-tahunan">Menghitung…</strong></div>
+      <div><span>Nisab penghasilan bulanan</span><strong id="nisab-bulanan">Menghitung…</strong></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>1. Zakat Penghasilan</h2>
+    <p>Penghasilan bersih per bulan. Wajib bila mencapai nisab bulanan.</p>
+    <label for="penghasilan">Penghasilan bersih per bulan (Rp)</label>
+    <input id="penghasilan" type="number" min="0" step="any" inputmode="decimal" value="12000000">
+  </section>
+
+  <section class="card">
+    <h2>2. Zakat Tabungan</h2>
+    <p>Saldo simpanan yang sudah mencapai nisab dan haul satu tahun.</p>
+    <label for="tabungan">Saldo tabungan (Rp)</label>
+    <input id="tabungan" type="number" min="0" step="any" inputmode="decimal" value="150000000">
+  </section>
+
+  <section class="card">
+    <h2>3. Zakat Emas</h2>
+    <p>Emas simpanan yang mencapai 85 gram dan haul satu tahun.</p>
+    <label for="emas-gram">Berat emas (gram)</label>
+    <input id="emas-gram" type="number" min="0" step="any" inputmode="decimal" value="100">
+  </section>
+
+  <section class="card">
+    <h2>4. Zakat Perdagangan</h2>
+    <p>Harta bersih = kas + nilai stok + piutang lancar − utang jatuh tempo.</p>
+    <div class="grid2">
+      <div><label for="kas">Kas usaha (Rp)</label><input id="kas" type="number" min="0" step="any" inputmode="decimal" value="50000000"></div>
+      <div><label for="stok">Nilai stok barang (Rp)</label><input id="stok" type="number" min="0" step="any" inputmode="decimal" value="80000000"></div>
+      <div><label for="piutang">Piutang lancar (Rp)</label><input id="piutang" type="number" min="0" step="any" inputmode="decimal" value="20000000"></div>
+      <div><label for="utang">Utang jatuh tempo (Rp)</label><input id="utang" type="number" min="0" step="any" inputmode="decimal" value="10000000"></div>
+    </div>
+    <p style="margin-top:12px">Harta perdagangan bersih: <strong id="harta-dagang">Menghitung…</strong></p>
+  </section>
+
+  <section class="card" aria-live="polite">
+    <h2>Hasil Perhitungan</h2>
+    <div class="hasil">
+      <div class="hasil-baris"><div><span>Zakat penghasilan / bulan</span><em class="status belum" id="status-penghasilan">—</em></div><strong id="hasil-penghasilan">—</strong></div>
+      <div class="hasil-baris"><div><span>Zakat tabungan</span><em class="status belum" id="status-tabungan">—</em></div><strong id="hasil-tabungan">—</strong></div>
+      <div class="hasil-baris"><div><span>Zakat emas</span><em class="status belum" id="status-emas">—</em></div><strong id="hasil-emas">—</strong></div>
+      <div class="hasil-baris"><div><span>Zakat perdagangan</span><em class="status belum" id="status-perdagangan">—</em></div><strong id="hasil-perdagangan">—</strong></div>
+    </div>
+    <div class="total"><span>Total zakat dari isian di atas</span><strong id="total-zakat">Menghitung…</strong></div>
+    <div class="aksi">
+      <button class="utama" id="salin" type="button">Salin Hasil</button>
+      <button class="netral" id="kosongkan" type="button">Kosongkan Contoh</button>
+      <a class="tombol wa" id="bagikan-wa" href="#" target="_blank" rel="noopener">Bagikan ke WhatsApp</a>
+      <a class="tombol telegram" id="bagikan-telegram" href="#" target="_blank" rel="noopener">Bagikan ke Telegram</a>
+    </div>
+    <div id="pesan" role="status"></div>
+  </section>
+
+  <aside class="catatan">
+    <strong>Catatan:</strong> Ini alat bantu hitung sederhana, bukan fatwa. Perhatikan syarat haul, jenis harta, utang, dan ketentuan zakat yang Anda ikuti. Untuk kepastian, konsultasikan kepada lembaga zakat atau ulama tepercaya.
+  </aside>
+  <p class="mesin">Inti perhitungan dibuat dengan Rust dan dijalankan sebagai WebAssembly di perangkat Anda. Data tidak dikirim ke server.</p>
+</main>
+<script src="zakat-wasm.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
